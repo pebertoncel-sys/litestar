@@ -6,6 +6,16 @@
 .. changelog:: 3.0.0
     :date: 2364-01-27
 
+    .. change:: Do not share the query parameters of a ``URL`` between instances
+        :type: bugfix
+        :pr: XXXX
+
+        Fix a bug where :attr:`URL.query_params <litestar.datastructures.URL.query_params>`
+        returned a cached ``MultiDict`` stored on the ``URL``. As ``URL`` instances are
+        cached and shared between equal URLs, modifying the returned ``MultiDict`` also
+        modified the query parameters of every other ``URL`` with the same value, such as
+        ``request.url`` of later requests. A new ``MultiDict`` is now returned on each access.
+
     .. change:: Keep the definition order of the route handlers of a ``Controller``
         :type: bugfix
         :breaking:

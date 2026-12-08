@@ -48,7 +48,6 @@ class URL:
 
     __slots__ = (
         "_parsed_url",
-        "_query_params",
         "fragment",
         "hostname",
         "netloc",
@@ -60,7 +59,6 @@ class URL:
         "username",
     )
 
-    _query_params: EmptyType | MultiDict
     _parsed_url: str | None
 
     scheme: str
@@ -111,7 +109,6 @@ class URL:
         instance.password = result.password
         instance.port = result.port
         instance.hostname = result.hostname
-        instance._query_params = Empty
 
         return instance
 
@@ -243,12 +240,10 @@ class URL:
         Notes:
             - The returned ``MultiDict`` is mutable, :class:`URL` itself is *immutable*,
                 therefore mutating the query parameters will not directly mutate the ``URL``.
-                If you want to modify query parameters, make  modifications in the
-                multidict and pass them back to :meth:`with_replacements`
+                Each access returns a new ``MultiDict``. If you want to modify query parameters,
+                make modifications in the multidict and pass them back to :meth:`with_replacements`
         """
-        if self._query_params is Empty:
-            self._query_params = MultiDict(parse_query_string(query_string=self.query.encode()))
-        return self._query_params
+        return MultiDict(parse_query_string(query_string=self.query.encode()))
 
     def __str__(self) -> str:
         return self._url

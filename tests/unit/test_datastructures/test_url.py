@@ -38,6 +38,14 @@ def test_url() -> None:
     assert url.query_params.dict() == {"query": ["param"], "bool": ["true"]}
 
 
+def test_url_query_params_mutation_does_not_leak() -> None:
+    url = URL("https://example.org/?foo=bar")
+    url.query_params["baz"] = "qux"
+
+    assert url.query_params.dict() == {"foo": ["bar"]}
+    assert URL("https://example.org/?foo=bar").query_params.dict() == {"foo": ["bar"]}
+
+
 @pytest.mark.parametrize(
     "component,value",
     [
